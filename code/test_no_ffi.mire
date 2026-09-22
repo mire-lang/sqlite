@@ -1,0 +1,10 @@
+@[no_main]
+module test_no_ffi
+
+load kioto::strings
+
+pub fn main: () :bool {
+    set value = 42 :i64 mut
+    dasu("Value: " + strings::from::i64(value))
+    return true
+}

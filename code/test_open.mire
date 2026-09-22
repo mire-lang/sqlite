@@ -1,0 +1,16 @@
+@[no_main]
+module test_open
+
+load sqlite
+
+pub fn main: () :bool {
+    set db = sqlite::open("/tmp/test_open.db")
+    if db == 0 {
+        dasu("FAIL: open returned null")
+        return false
+    }
+    dasu("OK: db opened")
+    sqlite::close(&db)
+    dasu("OK: db closed")
+    return true
+}

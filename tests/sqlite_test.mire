@@ -1,0 +1,32 @@
+@[test]
+pub fn test_open_close: () :bool {
+    set db = sqlite::open("/tmp/test.db")
+    if db == 0 { return false }
+    return sqlite::close(&db)
+}
+
+@[test]
+pub fn test_execute: () :bool {
+    set db = sqlite::open("/tmp/test2.db")
+    if db == 0 { return false }
+    set ok = sqlite::execute(&db "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
+    if !ok { sqlite::close(&db); return false }
+    set ok = sqlite::execute(&db "INSERT INTO test (name) VALUES ('hello')")
+    if !ok { sqlite::close(&db); return false }
+    set result = sqlite::first_text(&db "SELECT name FROM test WHERE id = 1")
+    set ok = (result == "hello")
+    sqlite::close(&db)
+    return ok
+}
+
+@[test]
+pub fn test_record_run: () :bool {
+    set ok = sqlite::record_run("/tmp/test_runs.db" "test_family" 1 0 100 50 "2024-01-01T00:00:00Z")
+    return ok
+}
+
+@[test]
+pub fn test_latest: () :bool {
+    set latest = sqlite::latest("/tmp/test_runs.db")
+    return latest != ""
+}

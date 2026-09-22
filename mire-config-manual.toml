@@ -1,0 +1,39 @@
+[project]
+name = "sqlite_test"
+version = "0.1.0"
+entry = "code/test_main.mire"
+
+[build]
+compiler = "mire"
+profile = "debug"
+opt-level = "0"
+artifact = "bin"
+runtime = "minimal"
+target = "x86_64-unknown-linux-gnu"
+panic = "abort"
+incremental = true
+debug-info = true
+
+[paths]
+source = "code"
+test = "tests"
+bin = "bin"
+cache = "bin/.cache"
+generated = "bin/.cache/generated"
+
+[dependencies]
+mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
+kioto = { path = "~/.owl/libs/kioto" }
+sqlite = { path = "~/.owl/libs/sqlite" }
+
+[c]
+libs = ["sqlite3"]
+sources = ["code/sqlite_bridge.c"]
+cflags = ["-I/usr/include"]
+
+[security]
+mode = "strict"
+externs = ["sqlite3_*", "mire_sqlite_*", "rt_*", "pal_*"]
+extern-libs = ["c", "sqlite3"]
+macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
+allow-unsafe = false

@@ -1,0 +1,6 @@
+@[no_main]
+module test_minimal
+
+pub fn main: () :bool {
+    return true
+}

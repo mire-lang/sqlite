@@ -1,0 +1,43 @@
+[project]
+name = "sqlite"
+version = "0.1.0"
+description = "SQLite bindings for Mire (direct FFI)"
+entry = "code/mod.mire"
+
+[build]
+compiler = "mire"
+profile = "debug"
+opt-level = "0"
+artifact = "shared"
+runtime = "minimal"
+target = "x86_64-unknown-linux-gnu"
+panic = "abort"
+incremental = true
+debug-info = true
+
+[paths]
+sources = "code"
+tests = "tests"
+output = "bin"
+cache = "bin/.cache"
+
+[dependencies]
+mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
+kioto = { path = "~/.owl/libs/kioto" }
+
+[security]
+mode = "strict"
+externs = ["sqlite3_*", "rt_*", "pal_*"]
+extern-libs = ["sqlite3", "c"]
+
+[exports]
+sqlite = "code/mod"
+
+[c]
+runtime = "minimal"
+artifact = "shared"
+libs = ["sqlite3"]
+sources = ["native/string_bridge.c"]
+cflags = ["-I/usr/include"]
+["owl@lock"]
+version = "3"

@@ -1,0 +1,28 @@
+@[no_main]
+module test_open_only
+
+load kioto::strings
+
+// SQLite C API - direct FFI
+extern fn sqlite3_open_v2: (path :&str, db :&i64, flags :i32, zvfs :&str) :i32 lib "sqlite3"
+extern fn sqlite3_close: (db :i64) :i32 lib "sqlite3"
+
+cons SQLITE_OPEN_RWCREATE = 6 :i32
+
+pub fn main: () :bool {
+    set db = 0 :i64 mut
+    set rc = sqlite3_open_v2("/tmp/test_open.db", &db, 6 :i32, "") :i32 mut
+    if rc != 0 {
+        dasu("FAIL: sqlite3_open_v2 returned " + strings::from::i64(rc))
+        return false
+    }
+    dasu("OK: db opened, db=" + strings::from::i64(db))
+    
+    set rc = sqlite3_close(db) :i32 mut
+    if rc != 0 {
+        dasu("FAIL: sqlite3_close returned " + strings::from::i64(rc))
+        return false
+    }
+    dasu("OK: db closed")
+    return true
+}

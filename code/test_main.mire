@@ -1,0 +1,52 @@
+@[no_main]
+module test_main
+
+load sqlite
+
+pub fn main: () :bool {
+    set db = sqlite::open("/tmp/test_validation.db")
+    if db == 0 {
+        dasu("FAIL: open returned null")
+        return false
+    }
+    dasu("OK: db opened")
+    
+    set ok = sqlite::execute(&db "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)") :bool mut
+    if !ok {
+        dasu("FAIL: CREATE TABLE failed")
+        return false
+    }
+    dasu("OK: table created")
+    
+    set ok = sqlite::execute(&db "INSERT INTO test (name) VALUES ('validation')") :bool mut
+    if !ok {
+        dasu("FAIL: INSERT failed")
+        return false
+    }
+    dasu("OK: insert done")
+    
+    set result = sqlite::first_text(&db "SELECT name FROM test WHERE id = 1")
+    if result != "validation" {
+        dasu("FAIL: SELECT returned wrong value: " + result)
+        return false
+    }
+    dasu("OK: SELECT returned: " + result)
+    
+    set ok = sqlite::record_run("/tmp/test_validation_runs.db" "validation_family" 1 0 100 50 "2024-01-01T00:00:00Z") :bool mut
+    if !ok {
+        dasu("FAIL: record_run failed")
+        return false
+    }
+    dasu("OK: record_run succeeded")
+    
+    set latest = sqlite::latest("/tmp/test_validation_runs.db")
+    if latest == "" {
+        dasu("FAIL: latest returned empty")
+        return false
+    }
+    dasu("OK: latest: " + latest)
+    
+    sqlite::close(&db)
+    dasu("OK: db closed")
+    return true
+}

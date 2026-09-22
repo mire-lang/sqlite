@@ -1,0 +1,13 @@
+module test
+
+load kioto::strings
+
+pub fn main: () {
+    set arr = strings::split("sqlite3" "\n")
+    set i = 0 :i64 mut
+    while i < len(arr) {
+        dasu("item: " + use! util::list_get(arr i))
+        set i += 1
+    }
+    return true
+}

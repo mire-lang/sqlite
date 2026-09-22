@@ -1,0 +1,13 @@
+@[no_main]
+module test_c_func
+
+load kioto::strings
+
+// Simple C function test
+extern fn test_add: (a :i64, b :i64) :i64 lib "c"
+
+pub fn main: () :bool {
+    set result = test_add(10, 20)
+    dasu("Result: " + strings::from::i64(result))
+    return result == 30
+}
