@@ -23,7 +23,7 @@ cache = "bin/.cache"
 
 [dependencies]
 mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
-kioto = { path = "~/.owl/libs/kioto" }
+kioto = { path = "~/.owl/libs/kioto", version = "3.0.0" }
 
 [security]
 mode = "strict"
