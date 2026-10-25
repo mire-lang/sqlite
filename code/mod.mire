@@ -149,3 +149,21 @@ pub fn latest: (path :&str) :str {
     sqlite3_close(db)
     return result
 }
+
+// ── status() ──────────────────────────────────────────────────────────
+// Returns a phpinfo-style console report of the library: name, version,
+// build profile, runtime tier, exported modules, and configuration.
+// Intended for `use dasu(sqlite::status())` or direct `use sqlite::status()`
+// to inspect what a loaded library provides.
+pub fn status: () :str {
+    set report = "════════════════════════════════════════════════════════════════" :str mut
+    set report = report + "\nLibrary:    sqlite" + "\n"
+    set report = report + "Version:    0.1.0" + "\n"
+    set report = report + "Description: SQLite bindings for Mire (direct FFI)" + "\n"
+    set report = report + "Runtime:    Mire / Avenys (minimal tier)" + "\n"
+    set report = report + "Exports:    open, close, execute, first_text, close, quote, record, record_run, latest" + "\n"
+    set report = report + "Native:     libsqlite3 (FFI)" + "\n"
+    set report = report + "Status:     active" + "\n"
+    set report = report + "════════════════════════════════════════════════════════════════" + "\n"
+    return report
+}
