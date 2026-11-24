@@ -6,9 +6,9 @@
 module sqlite
 
 load kioto::strings
+load mire::aux::pal
 
 // SQLite C API - direct FFI
-extern fn sqlite3_open: (path :&str, db :&i64) :i32 lib "sqlite3"
 extern fn sqlite3_close: (db :i64) :i32 lib "sqlite3"
 extern fn sqlite3_exec: (db :i64, sql :&str, callback :i64, data :i64, errmsg :&i64) :i32 lib "sqlite3"
 extern fn sqlite3_prepare_v2: (db :i64, sql :&str, n :i32, stmt :&i64, tail :&i64) :i32 lib "sqlite3"
@@ -17,57 +17,80 @@ extern fn sqlite3_column_text: (stmt :i64, col :i32) :i64 lib "sqlite3"
 extern fn sqlite3_finalize: (stmt :i64) :i32 lib "sqlite3"
 extern fn sqlite3_bind_text: (stmt :i64, idx :i32, text :&str, n :i32, destructor :i64) :i32 lib "sqlite3"
 extern fn sqlite3_bind_int64: (stmt :i64, idx :i32, value :i64) :i32 lib "sqlite3"
-extern fn sqlite3_open_v2: (path :&str, db :&i64, flags :i32, zvfs :&str) :i32 lib "sqlite3"
-extern fn sqlite3_errmsg: (db :i64) :i64 lib "sqlite3"
+// zvfs is a C string pointer: NULL selects the default VFS. An empty
+// string is a VFS *name*, so sqlite3_open_v2 fails with "no such vfs: ".
+extern fn sqlite3_open_v2: (path :&str, db :&i64, flags :i32, zvfs :i64) :i32 lib "sqlite3"
 extern fn sqlite3_free: (ptr :i64) lib "sqlite3"
 
-// C bridge for string conversion (native/string_bridge.c)
-extern fn mire_sqlite_text_to_str: (cstr :i64) :str lib "c"
+// Copy a SQLite-owned C string into a runtime-managed Mire string. The copy
+// must happen before sqlite3_finalize/step, because SQLite owns the original.
+extern fn rt_read_cstr: (cstr :i64) :str lib "pal"
 
-cons SQLITE_OK = 0 :i32
-cons SQLITE_ROW = 100 :i32
-cons SQLITE_DONE = 101 :i32
-cons SQLITE_OPEN_RWCREATE = 6 :i32
+cons K_SQLITE_OK = 0 :i32
+cons K_SQLITE_ROW = 100 :i32
+cons K_SQLITE_DONE = 101 :i32
+cons K_SQLITE_OPEN_READONLY = 1 :i32
+cons K_SQLITE_OPEN_READWRITE = 2 :i32
+cons K_SQLITE_OPEN_CREATE = 4 :i32
+cons K_SQLITE_OPEN_RWCREATE = 6 :i32
+cons K_SQLITE_TRANSIENT = -1 :i64
+
+// Public constants are nullary functions, not `cons` values: a cons is not
+// readable through a dotted path, so `sqlite::SQLITE_OK` would not resolve.
+// The K_* names above stay internal for the implementation.
+pub fn SQLITE_OK: () :i32 { return 0 :i32 }
+pub fn SQLITE_ROW: () :i32 { return 100 :i32 }
+pub fn SQLITE_DONE: () :i32 { return 101 :i32 }
+pub fn SQLITE_OPEN_READONLY: () :i32 { return 1 :i32 }
+pub fn SQLITE_OPEN_READWRITE: () :i32 { return 2 :i32 }
+pub fn SQLITE_OPEN_CREATE: () :i32 { return 4 :i32 }
+pub fn SQLITE_OPEN_RWCREATE: () :i32 { return 6 :i32 }
+pub fn SQLITE_TRANSIENT: () :i64 { return -1 :i64 }
 
 pub fn open: (path :&str) :i64 {
     set db = 0 :i64 mut
-    set rc = sqlite3_open_v2(path, &db, 6 :i32, "") :i32 mut
-    if rc != 0 { return 0 }
+    set rc = sqlite3_open_v2(path, &db, K_SQLITE_OPEN_RWCREATE, 0) :i32 mut
+    if rc != 0 {
+        if db != 0 { sqlite3_close(db) }
+        return 0
+    }
     return db
 }
 
-pub fn is_open: (database :&i64) :bool {
-    return *database != 0
+pub fn is_open: (database :i64) :bool {
+    return database != 0
 }
 
-pub fn execute: (database :&i64, sql :&str) :bool {
-    if *database == 0 { return false }
+pub fn execute: (database :i64, sql :&str) :bool {
+    if database == 0 { return false }
     set errmsg = 0 :i64 mut
-    set rc = sqlite3_exec(*database, sql, 0, 0, &errmsg) :i32 mut
+    set rc = sqlite3_exec(database, sql, 0, 0, &errmsg) :i32 mut
     if errmsg != 0 { sqlite3_free(errmsg) }
     return rc == 0
 }
 
-pub fn first_text: (database :&i64, sql :&str) :str {
-    if *database == 0 { return "" }
+pub fn first_text: (database :i64, sql :&str) :str {
+    if database == 0 { return "" }
     set stmt = 0 :i64 mut
-    set rc = sqlite3_prepare_v2(*database, sql, -1 :i32, &stmt, 0) :i32 mut
+    set rc = sqlite3_prepare_v2(database, sql, -1 :i32, &stmt, 0) :i32 mut
     if rc != 0 { return "" }
     set result = "" :str mut
-    if sqlite3_step(stmt) == 100 {
+    if sqlite3_step(stmt) == K_SQLITE_ROW {
         set text_ptr = sqlite3_column_text(stmt, 0 :i32)
         if text_ptr != 0 {
-            set result = mire_sqlite_text_to_str(text_ptr)
+            set result = rt_read_cstr(text_ptr)
         }
     }
     sqlite3_finalize(stmt)
     return result
 }
 
-pub fn close: (database :&i64) :bool {
-    if *database == 0 { return false }
-    set rc = sqlite3_close(*database) :i32 mut
-    return rc == 0
+pub fn close: (database :i64) :bool {
+    if database == 0 { return false }
+    set rc = sqlite3_close(database) :i32 mut
+    // The handle is a value, not an out-parameter. Closing twice is the
+    // caller's responsibility; the wrapper cannot zero their local.
+    return rc == K_SQLITE_OK
 }
 
 pub fn quote: (value :&str) :str {
@@ -75,31 +98,38 @@ pub fn quote: (value :&str) :str {
     return strings::concat("'" strings::concat(escaped "'"))
 }
 
-pub fn record: (database :&i64, family :&str, ok :i64, err :i64, ram :i64, elapsed :i64, recorded_at :&str) :bool {
-    set sql = "INSERT INTO test_runs (family, ok, err, ram_mb, time_ms, recorded_at) VALUES (" mut
-    set sql = strings::concat(sql quote(family))
-    set sql = strings::concat(sql ", ")
-    set sql = strings::concat(sql strings::from::i64(ok))
-    set sql = strings::concat(sql ", ")
-    set sql = strings::concat(sql strings::from::i64(err))
-    set sql = strings::concat(sql ", ")
-    set sql = strings::concat(sql strings::from::i64(ram))
-    set sql = strings::concat(sql ", ")
-    set sql = strings::concat(sql strings::from::i64(elapsed))
-    set sql = strings::concat(sql ", ")
-    set sql = strings::concat(sql quote(recorded_at))
-    set sql = strings::concat(sql ")")
-    return execute(database sql)
+// Insert one row using bound parameters. Binding rather than interpolating
+// keeps text values from changing the statement, and reusing SQLite's
+// parameter cache avoids re-parsing the same SQL on every record.
+pub fn record: (database :i64, family :&str, ok :i64, err :i64, ram :i64, elapsed :i64, recorded_at :&str) :bool {
+    if database == 0 { return false }
+    set sql = "INSERT INTO test_runs (family, ok, err, ram_mb, time_ms, recorded_at) VALUES (?, ?, ?, ?, ?, ?)"
+    set stmt = 0 :i64 mut
+    if sqlite3_prepare_v2(database, sql, -1 :i32, &stmt, 0) != K_SQLITE_OK {
+        return false
+    }
+    sqlite3_bind_text(stmt, 1 :i32, family, -1 :i32, K_SQLITE_TRANSIENT)
+    sqlite3_bind_int64(stmt, 2 :i32, ok)
+    sqlite3_bind_int64(stmt, 3 :i32, err)
+    sqlite3_bind_int64(stmt, 4 :i32, ram)
+    sqlite3_bind_int64(stmt, 5 :i32, elapsed)
+    sqlite3_bind_text(stmt, 6 :i32, recorded_at, -1 :i32, K_SQLITE_TRANSIENT)
+    set rc = sqlite3_step(stmt) :i32 mut
+    sqlite3_finalize(stmt)
+    return rc == K_SQLITE_DONE
 }
 
 pub fn record_run: (path :&str, family :&str, ok :i64, err :i64, ram :i64, elapsed :i64, recorded_at :&str) :bool {
     set db = 0 :i64 mut
-    set rc = sqlite3_open_v2(path, &db, 6 :i32, "") :i32 mut
-    if rc != 0 { return false }
+    set rc = sqlite3_open_v2(path, &db, K_SQLITE_OPEN_RWCREATE, 0) :i32 mut
+    if rc != K_SQLITE_OK {
+        if db != 0 { sqlite3_close(db) }
+        return false
+    }
     
     set create_sql = "CREATE TABLE IF NOT EXISTS test_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, family TEXT NOT NULL, ok INTEGER NOT NULL, err INTEGER NOT NULL, ram_mb INTEGER NOT NULL, time_ms INTEGER NOT NULL, recorded_at TEXT NOT NULL)"
     set rc = sqlite3_exec(db, create_sql, 0, 0, 0) :i32 mut
-    if rc != 0 {
+    if rc != K_SQLITE_OK {
         sqlite3_close(db)
         return false
     }
@@ -107,45 +137,65 @@ pub fn record_run: (path :&str, family :&str, ok :i64, err :i64, ram :i64, elaps
     set insert_sql = "INSERT INTO test_runs (family, ok, err, ram_mb, time_ms, recorded_at) VALUES (?, ?, ?, ?, ?, ?)"
     set stmt = 0 :i64 mut
     set rc = sqlite3_prepare_v2(db, insert_sql, -1 :i32, &stmt, 0) :i32 mut
-    if rc != 0 {
+    if rc != K_SQLITE_OK {
         sqlite3_close(db)
         return false
     }
     
-    sqlite3_bind_text(stmt, 1 :i32, family, -1 :i32, 0)
+    sqlite3_bind_text(stmt, 1 :i32, family, -1 :i32, K_SQLITE_TRANSIENT)
     sqlite3_bind_int64(stmt, 2 :i32, ok)
     sqlite3_bind_int64(stmt, 3 :i32, err)
     sqlite3_bind_int64(stmt, 4 :i32, ram)
     sqlite3_bind_int64(stmt, 5 :i32, elapsed)
-    sqlite3_bind_text(stmt, 6 :i32, recorded_at, -1 :i32, 0)
+    sqlite3_bind_text(stmt, 6 :i32, recorded_at, -1 :i32, K_SQLITE_TRANSIENT)
     
     set rc = sqlite3_step(stmt) :i32 mut
     sqlite3_finalize(stmt)
     sqlite3_close(db)
-    return rc == 101
+    return rc == K_SQLITE_DONE
 }
 
 pub fn latest: (path :&str) :str {
     set db = 0 :i64 mut
-    set rc = sqlite3_open_v2(path, &db, 6 :i32, "") :i32 mut
-    if rc != 0 { return "" }
+    // Read-only: asking for the latest run must not create an empty database
+    // as a side effect when the path is misspelled or has not been written yet.
+    set rc = sqlite3_open_v2(path, &db, K_SQLITE_OPEN_READONLY, 0) :i32 mut
+    if rc != K_SQLITE_OK {
+        if db != 0 { sqlite3_close(db) }
+        return ""
+    }
     
     set sql = "SELECT recorded_at FROM test_runs ORDER BY id DESC LIMIT 1"
     set stmt = 0 :i64 mut
     set rc = sqlite3_prepare_v2(db, sql, -1 :i32, &stmt, 0) :i32 mut
-    if rc != 0 {
+    if rc != K_SQLITE_OK {
         sqlite3_close(db)
         return ""
     }
     
     set result = "" :str mut
-    if sqlite3_step(stmt) == 100 {
+    if sqlite3_step(stmt) == K_SQLITE_ROW {
         set text_ptr = sqlite3_column_text(stmt, 0 :i32)
         if text_ptr != 0 {
-            set result = mire_sqlite_text_to_str(text_ptr)
+            set result = rt_read_cstr(text_ptr)
         }
     }
     sqlite3_finalize(stmt)
     sqlite3_close(db)
     return result
+}
+
+pub fn version: () :str {
+    return "0.1.0"
+}
+
+// ── status() ──────────────────────────────────────────────────────────
+// Returns a phpinfo-style console report of the library: name, version,
+// build profile, runtime tier, exported modules, and configuration.
+// Intended for `use dasu(sqlite::status())` or direct `use sqlite::status()`
+// to inspect what a loaded library provides.
+pub fn status: () :str {
+    // Kept as one literal: a `report + ...` chain this long is mis-compiled
+    // by the current optimizer (lines get reordered).
+    return "════════════════════════════════════════════════════════════════\nLibrary:      sqlite\nVersion:      0.1.0\nStatus:       active (FFI wrapper)\nABI:          mire >=0.15.0, abi 1; C ABI (libsqlite3)\nDescription:  SQLite bindings for Mire (direct FFI)\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     local / mor\nNamespaces:\n  sqlite::open        open/create a database handle\n  sqlite::execute     run a statement without a result set\n  sqlite::first_text  first column of the first row\n  sqlite::record      insert one test_runs row (bound params)\n  sqlite::record_run  create schema + insert one row\n  sqlite::latest      newest recorded_at (read-only)\nExports:      open, is_open, close, execute, first_text, quote, record, record_run, latest, version, status\nDependencies: mire (aux::pal), kioto (strings), libsqlite3\nNative:       libsqlite3 (FFI); no generated C bridge\nKnown limits: no callbacks, typed columns beyond TEXT, transactions, or error detail\n════════════════════════════════════════════════════════════════\n"
 }

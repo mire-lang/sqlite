@@ -22,8 +22,8 @@ output = "bin"
 cache = "bin/.cache"
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
-kioto = { path = "~/.owl/libs/kioto", version = "3.0.0" }
+mire = { path = "~/.owl/libs/mire" }
+kioto = { path = "~/.owl/libs/kioto" }
 
 [security]
 mode = "strict"
@@ -33,11 +33,9 @@ extern-libs = ["sqlite3", "c"]
 [exports]
 sqlite = "code/mod"
 
-[c]
-runtime = "minimal"
-artifact = "shared"
+[cfg]
 libs = ["sqlite3"]
-sources = ["native/string_bridge.c"]
+sources = []
 cflags = ["-I/usr/include"]
 ["owl@lock"]
 version = "3"

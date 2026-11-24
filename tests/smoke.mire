@@ -37,3 +37,11 @@ pub fn sqlite_records_with_scalar_abi: () :bool {
     set recorded = sqlite::record_run(path "scalar" 1 0 3 7 "2026-09-12T18:00:00Z")
     return recorded && sqlite::latest(path) == "2026-09-12T18:00:00Z"
 }
+
+@[test]
+pub fn sqlite_status_reports_version_and_namespaces: () :bool {
+    set report = sqlite::status()
+    return strings::contains(report "Version:") &&
+           strings::contains(report "Namespaces:") &&
+           strings::contains(report "libsqlite3")
+}

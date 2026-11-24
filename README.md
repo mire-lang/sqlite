@@ -1,8 +1,10 @@
 # Mire SQLite
 
-Native SQLite bindings for Mire. The library keeps the C ABI behind
-`native/sqlite_bridge.c`; Mire callers use scalar handles and prepared native
-operations instead of declaring SQLite out-parameters or callbacks directly.
+Direct SQLite FFI bindings for Mire. Mire callers use scalar handles and
+parameter-bound statements instead of declaring SQLite out-parameters or
+callbacks directly. SQLite-owned text is copied into a runtime-managed Mire
+string with `rt_read_cstr` before the statement is finalized, so the package
+does not carry a C bridge.
 
 The dashboard uses `sqlite::record_run` and `sqlite::latest` to append the
 current test snapshot to `avenys/tests/log/web/runs.sqlite3`. JSON logs still
