@@ -1,0 +1,34 @@
+# Changelog
+
+## [0.1.0] - 2026-11-25
+
+First release of the direct-FFI binding.
+
+### Added
+
+- **Core handle API** — `open`, `is_open`, `close`, `execute` and `first_text`
+  over `libsqlite3`, with scalar handles instead of out-parameters.
+- **Public constants as nullary functions** — `SQLITE_OK`, `SQLITE_ROW`,
+  `SQLITE_DONE`, the `SQLITE_OPEN_*` flags and `SQLITE_TRANSIENT`. Mire cannot
+  read a `cons` through a dotted path, so each constant is a zero-argument
+  function.
+- **Dashboard helpers** — `record`, `record_run` and `latest` append and read
+  the `test_runs` history with bound parameters, so family names and timestamps
+  are never interpolated into SQL.
+- **`status()` and `version()`** report the exported surface.
+
+### Changed
+
+- **No C bridge.** SQLite-owned text is copied into a runtime-managed Mire
+  string with `rt_read_cstr` before the statement is finalized. The previous
+  `native/` bridge, its build wiring and the scratch `code/test_*.mire` files
+  are gone.
+- **Manifest migrated to `[cfg]`** with `libs = ["sqlite3"]`; the test and
+  manual configs use `entry = "code/mod.mire"`.
+- **Build output and test logs are untracked.** `bin/` and `tests/log/` are
+  ignored.
+
+### Known limits
+
+- No callbacks, no typed columns beyond `TEXT`, no transactions, and no
+  structured error detail. `execute` and `close` return `bool`.

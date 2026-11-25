@@ -1,7 +1,7 @@
 [project]
 name = "sqlite_test"
 version = "0.1.0"
-entry = "code/test_main.mire"
+entry = "code/mod.mire"
 
 [build]
 compiler = "mire"

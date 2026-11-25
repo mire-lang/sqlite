@@ -1,7 +1,8 @@
 // Small, explicit SQLite FFI for Mire applications. The API owns the native
 // database handle and exposes only execute/query primitives needed by the log
 // dashboard; SQL remains visible to callers for traceability.
-// Direct FFI to libsqlite3 with minimal C bridge for string conversion.
+// Direct FFI to libsqlite3. SQLite-owned strings are copied into a managed
+// Mire string with rt_read_cstr, so there is no C bridge in this package.
 
 module sqlite
 
