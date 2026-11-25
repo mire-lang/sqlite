@@ -1,0 +1,18 @@
+# Build output and compiler caches
+bin/
+target/
+.cobject_cache/
+
+# Per-run logs and throwaway fixtures
+tests/**/logs/*
+!tests/**/logs/.gitkeep
+tests/**/fixtures/tmp/*
+!tests/**/fixtures/tmp/.gitkeep
+tests/log/
+*.log
+
+# Native scratch objects
+*.o
+
+# Owl writes this into the project root on every build
+write_mire_config_debug.txt
