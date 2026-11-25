@@ -1,7 +1,0 @@
-@[no_main]
-module test_output
-
-pub fn main: () {
-    dasu("Hello, World!")
-    dasu("Test complete")
-}
