@@ -25,7 +25,9 @@ extern fn sqlite3_free: (ptr :i64) lib "sqlite3"
 
 // Copy a SQLite-owned C string into a runtime-managed Mire string. The copy
 // must happen before sqlite3_finalize/step, because SQLite owns the original.
-extern fn rt_read_cstr: (cstr :i64) :str lib "pal"
+// `rt_read_cstr` is a symbol of the runtime, so the library it comes from is
+// the C library: the platform layer of the compiler is gone.
+extern fn rt_read_cstr: (cstr :i64) :str lib "c"
 
 cons K_SQLITE_OK = 0 :i32
 cons K_SQLITE_ROW = 100 :i32

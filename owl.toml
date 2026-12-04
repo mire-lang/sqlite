@@ -27,7 +27,7 @@ kioto = { path = "~/.owl/libs/kioto" }
 
 [security]
 mode = "strict"
-externs = ["sqlite3_*", "rt_*", "pal_*"]
+externs = ["sqlite3_*", "rt_*"]
 extern-libs = ["sqlite3", "c"]
 
 [exports]
