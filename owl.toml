@@ -33,9 +33,13 @@ extern-libs = ["sqlite3", "c"]
 [exports]
 sqlite = "code/mod"
 
-[cfg]
+# The native settings of the package. The section is named `c` because it is
+# the one Owl reads to build the compiler flags: the linker has to be told
+# about `sqlite3`, or every call of the package is an undefined symbol.
+[c]
 libs = ["sqlite3"]
 sources = []
 cflags = ["-I/usr/include"]
+
 ["owl@lock"]
 version = "3"
