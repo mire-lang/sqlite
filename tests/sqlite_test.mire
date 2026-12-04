@@ -44,10 +44,10 @@ pub fn test_latest: () :bool {
 }
 
 @[test]
-pub fn test_status_reports_version_and_namespaces: () :bool {
+pub fn test_status_reports_version_and_entry_points: () :bool {
     set report = sqlite::status()
     return strings::contains(report "Version:") &&
-           strings::contains(report "Namespaces:") &&
-           strings::contains(report "libsqlite3")
+           strings::contains(report "Entry points:") &&
+           strings::contains(report "sqlite::first_text")
 }
 

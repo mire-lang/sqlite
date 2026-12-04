@@ -39,9 +39,9 @@ pub fn sqlite_records_with_scalar_abi: () :bool {
 }
 
 @[test]
-pub fn sqlite_status_reports_version_and_namespaces: () :bool {
+pub fn sqlite_status_reports_version_and_entry_points: () :bool {
     set report = sqlite::status()
     return strings::contains(report "Version:") &&
-           strings::contains(report "Namespaces:") &&
-           strings::contains(report "libsqlite3")
+           strings::contains(report "Entry points:") &&
+           strings::contains(report "sqlite::first_text")
 }
