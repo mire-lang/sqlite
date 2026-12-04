@@ -15,6 +15,26 @@ history store.
 
 Requirements: `libsqlite3` and the default `minimal` runtime.
 
+## Status
+
+The package reports what it offers:
+
+```mire
+load sqlite
+use dasu(sqlite::status())
+```
+
+```
+Library: sqlite
+Version: 0.1.1
+Entry points:
+  sqlite::open        open or create a database
+  sqlite::execute     run a statement without a result set
+  ...
+```
+
+`sqlite::version()` returns the version on its own.
+
 ```sh
 owl test -j 1
 ```
