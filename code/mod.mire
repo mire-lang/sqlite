@@ -189,7 +189,7 @@ pub fn latest: (path :&str) :str {
 }
 
 pub fn version: () :str {
-    return "0.1.0"
+    return "0.1.1"
 }
 
 // ── status() ──────────────────────────────────────────────────────────
@@ -200,5 +200,5 @@ pub fn version: () :str {
 pub fn status: () :str {
     // Kept as one literal: a `report + ...` chain this long is mis-compiled
     // by the current optimizer (lines get reordered).
-    return "════════════════════════════════════════════════════════════════\nLibrary:      sqlite\nVersion:      0.1.0\nStatus:       active (FFI wrapper)\nABI:          mire >=0.15.0, abi 1; C ABI (libsqlite3)\nDescription:  SQLite bindings for Mire (direct FFI)\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     local / mor\nNamespaces:\n  sqlite::open        open/create a database handle\n  sqlite::execute     run a statement without a result set\n  sqlite::first_text  first column of the first row\n  sqlite::record      insert one test_runs row (bound params)\n  sqlite::record_run  create schema + insert one row\n  sqlite::latest      newest recorded_at (read-only)\nExports:      open, is_open, close, execute, first_text, quote, record, record_run, latest, version, status\nDependencies: mire (aux::pal), kioto (strings), libsqlite3\nNative:       libsqlite3 (FFI); no generated C bridge\nKnown limits: no callbacks, typed columns beyond TEXT, transactions, or error detail\n════════════════════════════════════════════════════════════════\n"
+    return "════════════════════════════════════════════════════════════════\nLibrary:      sqlite\nVersion:      0.1.1\nStatus:       active (FFI wrapper)\nABI:          mire >=0.15.0, abi 1; C ABI (libsqlite3)\nDescription:  SQLite bindings for Mire (direct FFI)\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     local / mor\nNamespaces:\n  sqlite::open        open/create a database handle\n  sqlite::execute     run a statement without a result set\n  sqlite::first_text  first column of the first row\n  sqlite::record      insert one test_runs row (bound params)\n  sqlite::record_run  create schema + insert one row\n  sqlite::latest      newest recorded_at (read-only)\nExports:      open, is_open, close, execute, first_text, quote, record, record_run, latest, version, status\nDependencies: mire (aux::pal), kioto (strings), libsqlite3\nNative:       libsqlite3 (FFI); no generated C bridge\nKnown limits: no callbacks, typed columns beyond TEXT, transactions, or error detail\n════════════════════════════════════════════════════════════════\n"
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- **`rt_read_cstr` comes from the C library.** The symbol is provided by the
+  runtime, but it was declared with `lib "pal"`; the C platform layer that
+  used to provide that library is gone, so the package did not build. The
+  allowlist follows the declaration.
+- **The native settings are in the section Owl reads.** `libs = ["sqlite3"]`
+  moved from `[cfg]` to `[c]`, which is the section that feeds the linker.
+
 ## [0.1.0] - 2026-11-25
 
 First release of the direct-FFI binding.

@@ -6,7 +6,7 @@ callbacks directly. SQLite-owned text is copied into a runtime-managed Mire
 string with `rt_read_cstr` before the statement is finalized, so the package
 does not carry a C bridge.
 
-Version **0.1.0** — [CHANGELOG](CHANGELOG.md).
+Version **0.1.1** — [CHANGELOG](CHANGELOG.md).
 
 The dashboard uses `sqlite::record_run` and `sqlite::latest` to append the
 current test snapshot to `avenys/tests/log/web/runs.sqlite3`. JSON logs still
