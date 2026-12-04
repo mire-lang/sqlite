@@ -2,6 +2,12 @@
 
 ## [0.1.1] - 2026-12-04
 
+### Changed
+
+- **The status report is the version and the entry points.**
+  `sqlite::status()` answers with the version and one entry point per
+  namespace, with a one-line help for each.
+
 ### Fixed
 
 - **`rt_read_cstr` comes from the C library.** The symbol is provided by the

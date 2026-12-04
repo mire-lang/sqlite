@@ -188,17 +188,19 @@ pub fn latest: (path :&str) :str {
     return result
 }
 
+// ── version() ──────────────────────────────────────────────────────────
+// The version this package declares. A consumer that checks the version of
+// the library it links against reads it from here.
 pub fn version: () :str {
     return "0.1.1"
 }
 
 // ── status() ──────────────────────────────────────────────────────────
-// Returns a phpinfo-style console report of the library: name, version,
-// build profile, runtime tier, exported modules, and configuration.
-// Intended for `use dasu(sqlite::status())` or direct `use sqlite::status()`
-// to inspect what a loaded library provides.
+// The version of the library and one entry point per namespace, with a
+// one-line help for each. Intended for `use dasu(sqlite::status())` or direct
+// `use sqlite::status()` to see what the loaded library offers.
 pub fn status: () :str {
     // Kept as one literal: a `report + ...` chain this long is mis-compiled
     // by the current optimizer (lines get reordered).
-    return "════════════════════════════════════════════════════════════════\nLibrary:      sqlite\nVersion:      0.1.1\nStatus:       active (FFI wrapper)\nABI:          mire >=0.15.0, abi 1; C ABI (libsqlite3)\nDescription:  SQLite bindings for Mire (direct FFI)\nRuntime:      Mire / Avenys (minimal tier)\nRegistry:     local / mor\nNamespaces:\n  sqlite::open        open/create a database handle\n  sqlite::execute     run a statement without a result set\n  sqlite::first_text  first column of the first row\n  sqlite::record      insert one test_runs row (bound params)\n  sqlite::record_run  create schema + insert one row\n  sqlite::latest      newest recorded_at (read-only)\nExports:      open, is_open, close, execute, first_text, quote, record, record_run, latest, version, status\nDependencies: mire (aux::pal), kioto (strings), libsqlite3\nNative:       libsqlite3 (FFI); no generated C bridge\nKnown limits: no callbacks, typed columns beyond TEXT, transactions, or error detail\n════════════════════════════════════════════════════════════════\n"
+    return "Library: sqlite\nVersion: 0.1.1\nEntry points:\n  sqlite::open        open or create a database\n  sqlite::execute     run a statement without a result set\n  sqlite::first_text  the first column of the first row\n  sqlite::record      insert one row of the test history\n  sqlite::record_run  create the schema and insert one row\n  sqlite::latest      the newest recorded_at\n  sqlite::close       close a database\n"
 }
