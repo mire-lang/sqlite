@@ -7,6 +7,9 @@
 - **The status report is the version and the entry points.**
   `sqlite::status()` answers with the version and one entry point per
   namespace, with a one-line help for each.
+- **The manifest names the versions it builds against.** The dependencies
+  carry `mire@2.1.5-beta` and `kioto@3.1.1`, and the lockfile says which
+  version of the ecosystem the package was resolved against.
 
 ### Fixed
 
@@ -16,6 +19,10 @@
   allowlist follows the declaration.
 - **The native settings are in the section Owl reads.** `libs = ["sqlite3"]`
   moved from `[cfg]` to `[c]`, which is the section that feeds the linker.
+- **The package loads what it uses.** The bindings declared `rt_read_cstr`
+  themselves and loaded the runtime bindings of the standard library as well,
+  so the package carried a second spelling of a symbol it already had. The
+  load is gone.
 
 ## [0.1.0] - 2026-11-25
 

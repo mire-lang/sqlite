@@ -7,7 +7,6 @@
 module sqlite
 
 load kioto::strings
-load mire::aux::pal
 
 // SQLite C API - direct FFI
 extern fn sqlite3_close: (db :i64) :i32 lib "sqlite3"
