@@ -35,5 +35,5 @@ cflags = ["-I/usr/include"]
 mode = "strict"
 externs = ["sqlite3_*", "rt_*"]
 extern-libs = ["c", "sqlite3"]
-macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
+macros = ["assert", "assert::eq", "assert::ne", "dbg", "trace::i64"]
 allow-unsafe = false
