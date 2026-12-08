@@ -8,7 +8,7 @@ does not carry a C bridge.
 
 Version **0.1.1** — [CHANGELOG](CHANGELOG.md).
 
-The dashboard uses `sqlite::record_run` and `sqlite::latest` to append the
+The dashboard uses `sqlite::record::run` and `sqlite::latest` to append the
 current test snapshot to `avenys/tests/log/web/runs.sqlite3`. JSON logs still
 rotate on every test run; the SQLite file is the intentional date-oriented
 history store.

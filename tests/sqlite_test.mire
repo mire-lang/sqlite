@@ -25,7 +25,7 @@ pub fn test_execute: () :bool {
         sqlite::close(db)
         return false
     }
-    set result = sqlite::first_text(db "SELECT name FROM test ORDER BY id DESC LIMIT 1")
+    set result = sqlite::first::text(db "SELECT name FROM test ORDER BY id DESC LIMIT 1")
     set ok = (result == "hello")
     sqlite::close(db)
     return ok
@@ -33,7 +33,7 @@ pub fn test_execute: () :bool {
 
 @[test]
 pub fn test_record_run: () :bool {
-    set ok = sqlite::record_run("/tmp/test_runs.db" "test_family" 1 0 100 50 "2024-01-01T00:00:00Z")
+    set ok = sqlite::record::run("/tmp/test_runs.db" "test_family" 1 0 100 50 "2024-01-01T00:00:00Z")
     return ok
 }
 
@@ -48,6 +48,6 @@ pub fn test_status_reports_version_and_entry_points: () :bool {
     set report = sqlite::status()
     return strings::contains(report "Version:") &&
            strings::contains(report "Entry points:") &&
-           strings::contains(report "sqlite::first_text")
+           strings::contains(report "sqlite::first::text")
 }
 

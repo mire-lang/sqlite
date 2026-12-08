@@ -4,10 +4,10 @@ load kioto::strings
 @[test]
 pub fn sqlite_creates_and_queries: () :bool {
     set database = sqlite::open("/tmp/mire-sqlite-smoke.db")
-    if !sqlite::is_open(database) { return false }
+    if !sqlite::is::open(database) { return false }
     set created = sqlite::execute(database "CREATE TABLE IF NOT EXISTS smoke (value TEXT)")
     set inserted = sqlite::execute(database "INSERT INTO smoke (value) VALUES ('ok')")
-    set value = sqlite::first_text(database "SELECT value FROM smoke ORDER BY rowid DESC LIMIT 1")
+    set value = sqlite::first::text(database "SELECT value FROM smoke ORDER BY rowid DESC LIMIT 1")
     sqlite::close(database)
     return created && inserted && value == "ok"
 }
@@ -26,7 +26,7 @@ pub fn sqlite_records_timestamp: () :bool {
     set database = sqlite::open("/tmp/mire-sqlite-smoke.db")
     set created = sqlite::execute(database "CREATE TABLE IF NOT EXISTS test_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, family TEXT, ok INTEGER, err INTEGER, ram_mb INTEGER, time_ms INTEGER, recorded_at TEXT)")
     set recorded = sqlite::record(database "smoke" 2 0 4 8 "2026-09-12T17:00:00Z")
-    set latest = sqlite::first_text(database "SELECT recorded_at FROM test_runs ORDER BY id DESC LIMIT 1")
+    set latest = sqlite::first::text(database "SELECT recorded_at FROM test_runs ORDER BY id DESC LIMIT 1")
     sqlite::close(database)
     return created && recorded && latest == "2026-09-12T17:00:00Z"
 }
@@ -34,7 +34,7 @@ pub fn sqlite_records_timestamp: () :bool {
 @[test]
 pub fn sqlite_records_with_scalar_abi: () :bool {
     set path = "/tmp/mire-sqlite-scalar.db"
-    set recorded = sqlite::record_run(path "scalar" 1 0 3 7 "2026-09-12T18:00:00Z")
+    set recorded = sqlite::record::run(path "scalar" 1 0 3 7 "2026-09-12T18:00:00Z")
     return recorded && sqlite::latest(path) == "2026-09-12T18:00:00Z"
 }
 
@@ -43,5 +43,5 @@ pub fn sqlite_status_reports_version_and_entry_points: () :bool {
     set report = sqlite::status()
     return strings::contains(report "Version:") &&
            strings::contains(report "Entry points:") &&
-           strings::contains(report "sqlite::first_text")
+           strings::contains(report "sqlite::first::text")
 }
