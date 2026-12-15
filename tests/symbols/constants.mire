@@ -1,0 +1,44 @@
+// Per-symbol suite: sqlite public constants.
+//
+// A `cons` is not readable through a dotted path, so every public constant is
+// a nullary function (`sqlite::SQLITE::OK()`). These cases pin the numeric
+// values to the SQLite C API, check the one bitmask relationship the wrapper
+// depends on, and cover the anomaly that the "open" flag is a combination,
+// not a distinct fifth mode.
+
+load sqlite
+
+@[test]
+pub fn sqlite_constants_success_values: () :bool {
+    if sqlite::SQLITE::OK() != 0 { return false }
+    if sqlite::SQLITE::ROW() != 100 { return false }
+    if sqlite::SQLITE::DONE() != 101 { return false }
+    if sqlite::SQLITE::OPEN::READONLY() != 1 { return false }
+    if sqlite::SQLITE::OPEN::READWRITE() != 2 { return false }
+    if sqlite::SQLITE::OPEN::CREATE() != 4 { return false }
+    if sqlite::SQLITE::OPEN::RWCREATE() != 6 { return false }
+    if sqlite::SQLITE::TRANSIENT() != -1 { return false }
+    return true
+}
+
+@[test]
+pub fn sqlite_constants_limit_open_flags_are_a_bitmask: () :bool {
+    // The wrapper opens every database with RWCREATE. That value is not a new
+    // mode: it must be exactly READWRITE | CREATE.
+    return sqlite::SQLITE::OPEN::RWCREATE() == sqlite::SQLITE::OPEN::READWRITE() + sqlite::SQLITE::OPEN::CREATE()
+}
+
+@[test]
+pub fn sqlite_constants_anomaly_row_and_done_differ: () :bool {
+    // SQLite keeps going with ROW and stops with DONE. A loop that confuses
+    // them either never advances or stops after the first row.
+    if sqlite::SQLITE::ROW() == sqlite::SQLITE::DONE() { return false }
+    if sqlite::SQLITE::OK() == sqlite::SQLITE::ROW() { return false }
+    set database = sqlite::open(":memory:")
+    if !sqlite::is::open(database) { return false }
+    set created = sqlite::execute(database "CREATE TABLE t (v TEXT)")
+    set inserted = sqlite::execute(database "INSERT INTO t (v) VALUES ('x')")
+    set value = sqlite::first::text(database "SELECT v FROM t")
+    sqlite::close(database)
+    return created && inserted && value == "x"
+}

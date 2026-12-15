@@ -1,7 +1,7 @@
 [project]
 name = "sqlite_test"
-version = "0.1.0"
-entry = "code/test_main.mire"
+version = "0.1.1"
+entry = "code/mod.mire"
 
 [build]
 compiler = "mire"
@@ -22,18 +22,18 @@ cache = "bin/.cache"
 generated = "bin/.cache/generated"
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
+mire = { path = "~/.owl/libs/mire" }
 kioto = { path = "~/.owl/libs/kioto" }
 sqlite = { path = "~/.owl/libs/sqlite" }
 
-[c]
+[cfg]
 libs = ["sqlite3"]
-sources = ["code/sqlite_bridge.c"]
+sources = []
 cflags = ["-I/usr/include"]
 
 [security]
 mode = "strict"
-externs = ["sqlite3_*", "mire_sqlite_*", "rt_*", "pal_*"]
+externs = ["sqlite3_*", "rt_*"]
 extern-libs = ["c", "sqlite3"]
-macros = ["assert", "assert_eq", "assert_ne", "dbg", "trace_i64"]
+macros = ["assert", "assert::eq", "assert::ne", "dbg", "trace::i64"]
 allow-unsafe = false
