@@ -59,3 +59,17 @@ their work is **excluded from the human contribution credit**.
 |---|---|---|
 | `evelyn@mire-lang.org` | 1 | The bindings of the bridge to the library of C and the tests that go with them |
 
+## What the agents did in this round of work
+
+The work that was pending in this repository at the end of the review of
+the ecosystem was written by an AI coding agent under the direction of the
+maintainers, and it was committed with the author of the maintainer who
+reviewed it and with the trailer named above.
+
+The review found one more fault in the bindings: the out-parameters of the
+SQLite API were declared as shared references, and the compiler that checks
+the language keeps a shared reference from being handed to a function that
+writes through it, so the package did not compile against that compiler at
+all. The handle, the statement and the error message are mutable references
+now.
+
