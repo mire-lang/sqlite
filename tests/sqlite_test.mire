@@ -50,4 +50,3 @@ pub fn test_status_reports_version_and_entry_points: () :bool {
            strings::contains(report "Entry points:") &&
            strings::contains(report "sqlite::first::text")
 }
-
