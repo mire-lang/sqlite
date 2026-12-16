@@ -33,7 +33,7 @@ answers for it.
 | Maintainer | GitHub | Address | Commits in this repository |
 |---|---|---|---|
 | Shukensha-sys | [@Shukensha-sys](https://github.com/Shukensha-sys) | `182382533+Shukensha-sys@users.noreply.github.com` | 7 |
-| GibbyVi | [@GibbyVi](https://github.com/GibbyVi) | `182381076+GibbyVi@users.noreply.github.com` | 12 |
+| GibbyVi | [@GibbyVi](https://github.com/GibbyVi) | `182381076+GibbyVi@users.noreply.github.com` | 16 |
 | Evelynx-Dev | [@Evelynx-Dev](https://github.com/Evelynx-Dev) | `249654264+Evelynx-Dev@users.noreply.github.com` | 12 |
 
 The counts are the commits of each maintainer in the whole history of the
