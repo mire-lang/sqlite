@@ -1,27 +1,39 @@
+load sqlite
+load kioto::strings
+
 @[test]
 pub fn test_open_close: () :bool {
     set db = sqlite::open("/tmp/test.db")
     if db == 0 { return false }
-    return sqlite::close(&db)
+    set closed = sqlite::close(db)
+    // close() releases the native handle; the Mire value is a copy, so there
+    // is nothing to zero here. A successful close is the whole contract.
+    return closed
 }
 
 @[test]
 pub fn test_execute: () :bool {
     set db = sqlite::open("/tmp/test2.db")
     if db == 0 { return false }
-    set ok = sqlite::execute(&db "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT)")
-    if !ok { sqlite::close(&db); return false }
-    set ok = sqlite::execute(&db "INSERT INTO test (name) VALUES ('hello')")
-    if !ok { sqlite::close(&db); return false }
-    set result = sqlite::first_text(&db "SELECT name FROM test WHERE id = 1")
+    set ok = sqlite::execute(db "CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, name TEXT)") :bool mut
+    if !ok {
+        sqlite::close(db)
+        return false
+    }
+    set ok = sqlite::execute(db "INSERT INTO test (name) VALUES ('hello')")
+    if !ok {
+        sqlite::close(db)
+        return false
+    }
+    set result = sqlite::first::text(db "SELECT name FROM test ORDER BY id DESC LIMIT 1")
     set ok = (result == "hello")
-    sqlite::close(&db)
+    sqlite::close(db)
     return ok
 }
 
 @[test]
 pub fn test_record_run: () :bool {
-    set ok = sqlite::record_run("/tmp/test_runs.db" "test_family" 1 0 100 50 "2024-01-01T00:00:00Z")
+    set ok = sqlite::record::run("/tmp/test_runs.db" "test_family" 1 0 100 50 "2024-01-01T00:00:00Z")
     return ok
 }
 
@@ -29,4 +41,12 @@ pub fn test_record_run: () :bool {
 pub fn test_latest: () :bool {
     set latest = sqlite::latest("/tmp/test_runs.db")
     return latest != ""
+}
+
+@[test]
+pub fn test_status_reports_version_and_entry_points: () :bool {
+    set report = sqlite::status()
+    return strings::contains(report "Version:") &&
+           strings::contains(report "Entry points:") &&
+           strings::contains(report "sqlite::first::text")
 }

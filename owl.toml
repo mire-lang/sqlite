@@ -1,6 +1,6 @@
 [project]
 name = "sqlite"
-version = "0.1.0"
+version = "0.1.1"
 description = "SQLite bindings for Mire (direct FFI)"
 entry = "code/mod.mire"
 
@@ -22,22 +22,24 @@ output = "bin"
 cache = "bin/.cache"
 
 [dependencies]
-mire = { path = "~/.owl/libs/mire", version = "0.0.7" }
-kioto = { path = "~/.owl/libs/kioto", version = "3.0.0" }
+mire = { path = "~/.owl/libs/mire", version = "2.1.5-beta" }
+kioto = { path = "~/.owl/libs/kioto", version = "3.1.1" }
 
 [security]
 mode = "strict"
-externs = ["sqlite3_*", "rt_*", "pal_*"]
+externs = ["sqlite3_*", "rt_*"]
 extern-libs = ["sqlite3", "c"]
 
 [exports]
 sqlite = "code/mod"
 
+# The native settings of the package. The section is named `c` because it is
+# the one Owl reads to build the compiler flags: the linker has to be told
+# about `sqlite3`, or every call of the package is an undefined symbol.
 [c]
-runtime = "minimal"
-artifact = "shared"
 libs = ["sqlite3"]
-sources = ["native/string_bridge.c"]
+sources = []
 cflags = ["-I/usr/include"]
+
 ["owl@lock"]
 version = "3"
